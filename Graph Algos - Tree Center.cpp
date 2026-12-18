@@ -5,13 +5,13 @@ using namespace std;
 template <bool Index> pair<deque<int>, vector<int>> find_centers(graph<0, edge, Index>& g) {
     vector<int> degree(g.adj.size()), height(g.adj.size());
     deque<int> q;
-    for(int u = Index; u < g.adj.size(); u++) {
-        if(degree[u] = g[u].size() <= 1) {
+    for(int u : views::iota(Index, g.adj.size())) {
+        if((degree[u] = g[u].size()) <= 1) {
             height[u] = 1;
             q.push_back(u);
         }
     }
-    for(int i = 0; i < q.size(); i++) {
+    for(int i : views::iota(0, q.size())) {
         int u = q[i];
         for(int e : g[u]) {
             if(--degree[g(e).v] == 1) {
@@ -24,7 +24,7 @@ template <bool Index> pair<deque<int>, vector<int>> find_centers(graph<0, edge, 
         q.pop_front();
     }
     for(int u : q) {
-        sort(g[u].begin(), g[u].end(), [&](int e1, int e2) { return height[g(e1).v] > height[g(e2).v]; });
+        ranges::sort(g[u], greater<int>(), [&](int e) { return height[g(e).v]; });
     }
     return {move(q), move(height)};
 }
