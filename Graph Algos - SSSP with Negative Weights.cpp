@@ -4,26 +4,27 @@
 using namespace std;
 using ll = long long;
 template <bool Directed, typename T, bool Index>
-tuple<vector<T>, vector<int>, vector<bool>> sssp(graph<Directed, wedge<T>, Index>& g, int s) {
-    vector<T> d(g.adj.size(), ll(g.size()) * max_element(g.edges.begin(), g.edges.end(), [](wedge<T>& e1, wedge<T>& e2) {
-        return e1->w < e2->w;
-    })->w);
-    vector<int> p(g.adj.size()), neg_cycle(g.adj.size());
+tuple<vector<T>, vector<wedge<T>>, vector<int>> sssp(graph<Directed, wedge<T>, Index>& g, int s) {
+    vector<T> d(g.adj.size(), lim<T>::max());
+    vector<wedge<T>> p(g.adj.size());
+    vector<int> neg_cycle(g.adj.size());
     d[s] = 0;
-    for(int i = 0; i < g.size() - 1; i++) {
+    for(int _ : views::iota(0, g.size() - 1)) {
         for(const wedge<T>& e : g.edges) {
-            if(d[e.v] > d[e.u] + e.w) {
+            if(d[e.v] > d[e.u] + e.w and d[e.u] != lim<T>::max()) {
                 d[e.v] = d[e.u] + e.w;
                 p[e.v] = e;
             }
         }
     }
-    for(int i = 0; i < g.size() - 1; i++) {
+    for(const wedge<T>& e : g.edges) {
+        if(d[e.v] > d[e.u] + e.w and d[e.u] != lim<T>::max()) {
+            neg_cycle[e.v] = true;
+        }
+    }
+    for(int _ : views::iota(0, g.size() - 1)) {
         for(const wedge<T>& e : g.edges) {
-            if(d[e.v] > d[e.u] + e.w) {
-                d[e.v] = d[e.u] + e.w;
-                neg_cycle[e.v] = true;
-            }
+            neg_cycle[e.v] |= neg_cycle[e.u];
         }
     }
     return {move(d), move(p), move(neg_cycle)};
